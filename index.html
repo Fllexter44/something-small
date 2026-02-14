@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Valentine’s Day, Katy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    background: radial-gradient(circle at top, #2a0000, #000000 75%);
+    color:#f5e6e6;
+    font-family:'Poppins', sans-serif;
+    text-align:center;
+    overflow-x:hidden;
+}
+
+/* Background canvas */
+#backgroundCanvas {
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+/* Sections */
+section {
+    padding:80px 20px;
+}
+
+h1 {
+    font-family:'Playfair Display', serif;
+    font-size:3rem;
+    margin-bottom:20px;
+    animation: glowPulse 4s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+    0% { text-shadow:0 0 10px rgba(255,77,109,0.6); }
+    50% { text-shadow:0 0 25px rgba(255,77,109,1); }
+    100% { text-shadow:0 0 10px rgba(255,77,109,0.6); }
+}
+
+h2 {
+    font-family:'Playfair Display', serif;
+    font-size:2rem;
+    margin-bottom:30px;
+}
+
+p {
+    max-width:600px;
+    margin:0 auto 20px;
+    line-height:1.6;
+    font-size:1.1rem;
+}
+
+button {
+    background:transparent;
+    border:1px solid #ff4d6d;
+    color:#ff4d6d;
+    padding:12px 25px;
+    border-radius:25px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover {
+    background:#ff4d6d;
+    color:black;
+    box-shadow:0 0 20px rgba(255,77,109,0.8);
+}
+
+/* Rose glow */
+.rose-container {
+    display:inline-block;
+    position:relative;
+    cursor:pointer;
+}
+
+.rose {
+    font-size:4rem;
+    transition:0.6s;
+}
+
+.rose-container::before {
+    content:"";
+    position:absolute;
+    width:150px;
+    height:150px;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(255,77,109,0.4), transparent 70%);
+    opacity:0;
+    transition:opacity 0.6s ease;
+}
+
+.rose-container:hover::before {
+    opacity:1;
+}
+
+.bloom {
+    transform:scale(1.3) rotate(10deg);
+}
+
+.hidden-message {
+    opacity:0;
+    transition:0.6s;
+}
+
+.show-message { opacity:1; }
+
+#complimentText {
+    margin-top:20px;
+    min-height:40px;
+    opacity:0;
+    transition:0.6s;
+}
+
+/* Typing line */
+.typing {
+    font-size:1.3rem;
+    margin-top:30px;
+    min-height:30px;
+    font-family:'Playfair Display', serif;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="backgroundCanvas"></canvas>
+
+<section>
+<h1>Happy Valentine’s Day, Katy 🌹</h1>
+<p>Just a small digital corner of the internet made especially for you.</p>
+<div class="typing" id="typingText"></div>
+</section>
+
+<section>
+<h2>For You</h2>
+<p>
+You genuinely make ordinary days more interesting.
+There’s something effortlessly captivating about the way you carry yourself,
+and I thought today was the perfect excuse to send a little appreciation your way.
+</p>
+</section>
+
+<section>
+<h2>Click the Rose</h2>
+<div class="rose-container" onclick="bloomRose()">
+<div id="rose" class="rose">🌹</div>
+<div id="hiddenMessage" class="hidden-message">
+You deserve flowers today. Even digital ones.
+</div>
+</div>
+</section>
+
+<section>
+<h2>A Small Reminder</h2>
+<button onclick="generateCompliment()">Click for something true</button>
+<div id="complimentText"></div>
+</section>
+
+<section>
+<h2>That’s All</h2>
+<p>
+I hope today treats you as kindly as you treat the world around you.
+Keep being you.
+</p>
+<p style="opacity:0.7; margin-top:20px;">
+Made with quiet appreciation.
+</p>
+</section>
+
+<script>
+
+/* Background animation */
+const canvas=document.getElementById("backgroundCanvas");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
+
+let particles=[];
+let hearts=[];
+
+for(let i=0;i<50;i++){
+particles.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*2+1,
+s:Math.random()*0.5+0.2
+});
+}
+
+for(let i=0;i<12;i++){
+hearts.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+size:Math.random()*15+10,
+speed:Math.random()*0.3+0.1
+});
+}
+
+function drawHeart(x,y,size){
+ctx.beginPath();
+ctx.moveTo(x,y);
+ctx.bezierCurveTo(x-size/2,y-size/2,x-size,y+size/3,x,y+size);
+ctx.bezierCurveTo(x+size,y+size/3,x+size/2,y-size/2,x,y);
+ctx.strokeStyle="rgba(255,77,109,0.25)";
+ctx.lineWidth=1.5;
+ctx.stroke();
+}
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="rgba(255,77,109,0.3)";
+particles.forEach(p=>{
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fill();
+p.y-=p.s;
+if(p.y<0){p.y=canvas.height;p.x=Math.random()*canvas.width;}
+});
+hearts.forEach(h=>{
+drawHeart(h.x,h.y,h.size);
+h.y-=h.speed;
+if(h.y<-20){h.y=canvas.height+20;h.x=Math.random()*canvas.width;}
+});
+requestAnimationFrame(animate);
+}
+animate();
+
+/* Typing Effect */
+const typingText=document.getElementById("typingText");
+const specialLine="If I had to choose one word for you… unforgettable.";
+let index=0;
+
+function typeEffect(){
+if(index<specialLine.length){
+typingText.innerHTML+=specialLine.charAt(index);
+index++;
+setTimeout(typeEffect,60);
+}
+}
+typeEffect();
+
+/* Rose */
+let roseClicks=0;
+function bloomRose(){
+const rose=document.getElementById("rose");
+const message=document.getElementById("hiddenMessage");
+rose.classList.toggle("bloom");
+message.classList.toggle("show-message");
+roseClicks++;
+if(roseClicks===3){
+message.innerText="A digital flower is nice. But I’d rather give you one in person.";
+message.classList.add("show-message");
+}
+}
+
+/* Compliments */
+const compliments=[
+"Your eyes could probably start a religion.",
+"You have the kind of eyes people write poetry about.",
+"There’s something unfair about how good your eyes look in any lighting.",
+"You radiate calm confidence.",
+"You somehow make elegance look effortless.",
+"Your presence alone upgrades the vibe of a room.",
+"You’re the definition of quietly unforgettable.",
+"You have this rare ability to make people feel safe around you.",
+"Your kindness is not loud, but it’s powerful.",
+"You don’t just look beautiful. You feel beautiful to be around.",
+"You inspire more than you probably realize.",
+"You have depth. And that’s rare.",
+"You make conversations feel meaningful.",
+"You have a warmth that isn’t common.",
+"You’re the kind of person someone could fall for without even noticing it."
+];
+
+function generateCompliment(){
+const text=document.getElementById("complimentText");
+const randomIndex=Math.floor(Math.random()*compliments.length);
+text.style.opacity=0;
+setTimeout(()=>{
+text.innerText=compliments[randomIndex];
+text.style.opacity=1;
+},200);
+}
+
+</script>
+
+</body>
+</html>
